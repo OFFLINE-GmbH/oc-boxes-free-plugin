@@ -327,13 +327,27 @@ class BoxesEditor extends FormWidgetBase
         $isReferenceSave = false;
 
         if ($box->partial === 'Boxes\Internal\Reference') {
-            request()->validate([
-                'BoxFinder.reference_box' => 'required|exists:offline_boxes_boxes,id',
-            ], [
-                'BoxFinder.reference_box.required' => trans('offline.boxes::lang.box_required'),
-            ]);
+            $referenceBoxId = post('BoxFinder.reference_box');
 
-            $box->references_box_id = post('BoxFinder.reference_box');
+            // Only require a Box when no reference has been saved yet. This
+            // allows re-saving or publishing an existing reference without
+            // having to select the Box again.
+            if (!$box->references_box_id && !$referenceBoxId) {
+                request()->validate([
+                    'BoxFinder.reference_box' => 'required',
+                ], [
+                    'BoxFinder.reference_box.required' => trans('offline.boxes::lang.box_required'),
+                ]);
+            }
+
+            if ($referenceBoxId) {
+                request()->validate([
+                    'BoxFinder.reference_box' => 'exists:offline_boxes_boxes,id',
+                ]);
+
+                $box->references_box_id = $referenceBoxId;
+            }
+
             $isReferenceSave = true;
         }
 

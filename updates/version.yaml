@@ -618,3 +618,5 @@
     - "Fixed page publishing"
 4.0.12:
     - "Respect site URL for preview links"
+4.0.13:
+    - "Fixed reference box saving"
